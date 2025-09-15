@@ -29,8 +29,6 @@ function calculateFinalPrice(prices) {
   let weightedPriceSum = 0;
   let weightSum = 0;
 
-  // Per the document, 't' is the hours from the START of the window.
-  // So, the earliest price (index 0) has t=1, and the latest price (index 719) has t=720.
   for (let i = 0; i < prices.length; i++) {
     const price = prices[i];
     const t = i + 1; // t goes from 1 to 720
@@ -40,7 +38,6 @@ function calculateFinalPrice(prices) {
     weightSum += weight;
   }
 
-  // Avoid division by zero, though it's practically impossible here.
   if (weightSum === 0) return 0;
 
   return weightedPriceSum / weightSum;
@@ -48,8 +45,7 @@ function calculateFinalPrice(prices) {
 
 // --- SCRIPT EXECUTION ---
 
-// 1. Generate a base set of random prices for all scenarios
-const basePrices = generateRandomPrices(TOTAL_HOURS, 3.0, 5.0); // Normal prices between $3.00 and $5.00
+const basePrices = generateRandomPrices(TOTAL_HOURS, 3.0, 5.0);
 
 // --- SCENARIO 1: CALCULATION WITH COMPLETELY RANDOM PRICES ---
 console.log("======================================================");
@@ -73,7 +69,7 @@ for (let i = TOTAL_HOURS - 5; i < TOTAL_HOURS; i++) {
 const finalPriceRandom = calculateFinalPrice(basePrices);
 
 console.log("\n------------------------------------------------------");
-console.log(`>>> Final Price per Token (Random): $${finalPriceRandom.toFixed(4)}`);
+console.log(`>>> Final Price per Token (Random): $${finalPriceRandom.toFixed(15)}`);
 console.log("------------------------------------------------------\n\n");
 
 // --- SCENARIO 2: SIMULATING A "PUMP" IN THE LAST 72 HOURS ---
@@ -82,7 +78,7 @@ console.log(` Scenario 2: Price with Last ${MANIPULATION_DURATION_HOURS}h Manipu
 console.log("======================================================");
 
 const pumpedPrices = [...basePrices];
-const pumpPrice = 50.0; // A significantly higher price for manipulation
+const pumpPrice = 50.0;
 const startIndexPump = TOTAL_HOURS - MANIPULATION_DURATION_HOURS;
 
 for (let i = startIndexPump; i < TOTAL_HOURS; i++) {
@@ -92,16 +88,26 @@ for (let i = startIndexPump; i < TOTAL_HOURS; i++) {
 console.log(`\nPrices for the last ${MANIPULATION_DURATION_HOURS} hours have been pumped to $${pumpPrice.toFixed(2)}.`);
 console.log("Sample of manipulated prices (note the tiny weights):");
 
-for (let i = startIndexPump; i < startIndexPump + 5; i++) {
-  const t = i + 1;
-  const weight = Math.pow(2, -t / HALF_LIFE_HOURS);
-  console.log(`  Price at Hour ${t}: $${pumpedPrices[i].toFixed(4)} (Weight: ${weight.toExponential(4)}) - MANIPULATED`);
+// Print the first 3 manipulated prices
+for (let i = startIndexPump; i < startIndexPump + 3; i++) {
+    const t = i + 1;
+    const weight = Math.pow(2, -t / HALF_LIFE_HOURS);
+    console.log(`  Price at Hour ${t}: $${pumpedPrices[i].toFixed(4)} (Weight: ${weight.toExponential(4)}) - MANIPULATED`);
 }
+
+console.log(`  ...`);
+
+// Print the very last manipulated price
+const lastIndex = TOTAL_HOURS - 1;
+const last_t = lastIndex + 1;
+const last_weight = Math.pow(2, -last_t / HALF_LIFE_HOURS);
+console.log(`  Price at Hour ${last_t}: $${pumpedPrices[lastIndex].toFixed(4)} (Weight: ${last_weight.toExponential(4)}) - MANIPULATED`);
+
 
 const finalPricePumped = calculateFinalPrice(pumpedPrices);
 
 console.log("\n------------------------------------------------------");
-console.log(`>>> Final Price per Token (Pumped): $${finalPricePumped.toFixed(4)}`);
+console.log(`>>> Final Price per Token (Pumped): $${finalPricePumped.toFixed(15)}`);
 console.log("------------------------------------------------------\n\n");
 
 // --- SCENARIO 3: SIMULATING A "DUMP" IN THE LAST 72 HOURS ---
@@ -110,7 +116,7 @@ console.log(` Scenario 3: Price with Last ${MANIPULATION_DURATION_HOURS}h Manipu
 console.log("======================================================");
 
 const dumpedPrices = [...basePrices];
-const dumpPrice = 0.10; // A significantly lower price for manipulation
+const dumpPrice = 0.10;
 const startIndexDump = TOTAL_HOURS - MANIPULATION_DURATION_HOURS;
 
 for (let i = startIndexDump; i < TOTAL_HOURS; i++) {
@@ -120,15 +126,24 @@ for (let i = startIndexDump; i < TOTAL_HOURS; i++) {
 console.log(`\nPrices for the last ${MANIPULATION_DURATION_HOURS} hours have been dumped to $${dumpPrice.toFixed(2)}.`);
 console.log("Sample of manipulated prices (note the tiny weights):");
 
-for (let i = startIndexDump; i < startIndexDump + 5; i++) {
+// Print the first 3 manipulated prices
+for (let i = startIndexDump; i < startIndexDump + 3; i++) {
     const t = i + 1;
     const weight = Math.pow(2, -t / HALF_LIFE_HOURS);
     console.log(`  Price at Hour ${t}: $${dumpedPrices[i].toFixed(4)} (Weight: ${weight.toExponential(4)}) - MANIPULATED`);
 }
 
+console.log(`  ...`);
+
+// Print the very last manipulated price
+const lastIndexDump = TOTAL_HOURS - 1;
+const last_t_dump = lastIndexDump + 1;
+const last_weight_dump = Math.pow(2, -last_t_dump / HALF_LIFE_HOURS);
+console.log(`  Price at Hour ${last_t_dump}: $${dumpedPrices[lastIndexDump].toFixed(4)} (Weight: ${last_weight_dump.toExponential(4)}) - MANIPULATED`);
+
 const finalPriceDumped = calculateFinalPrice(dumpedPrices);
 
 console.log("\n------------------------------------------------------");
-console.log(`>>> Final Price per Token (Dumped): $${finalPriceDumped.toFixed(4)}`);
+console.log(`>>> Final Price per Token (Dumped): $${finalPriceDumped.toFixed(15)}`);
 console.log("------------------------------------------------------");
 console.log("\nCONCLUSION: As shown, even an extreme pump or dump in the final 72 hours has a negligible effect on the final average price. This is because the most recent prices have an exponentially small weight, successfully preventing last-minute manipulation.");
